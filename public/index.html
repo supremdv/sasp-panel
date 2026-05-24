@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASP Academy | Accès Restreint</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-view">
+        <div class="login-box">
+            <div class="login-logo">🦅</div>
+            <h1 class="login-title">Accès Restreint Académie</h1>
+            <p class="login-subtitle">Plateforme sécurisée de gestion des recrutements pour le personnel autorisé du SASP.</p>
+            <button class="btn btn-discord" onclick="app.login()">
+                Continuer avec Discord
+            </button>
+        </div>
+    </div>
+
+    <div id="main-view" class="hidden">
+        
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <span style="font-size: 20px;">🦅</span> SASP ACADEMY
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-item active" onclick="app.navigate('dashboard')">Tableau de Bord</li>
+                <li class="nav-item" onclick="app.navigate('sessions')">Sessions</li>
+                <li class="nav-item" onclick="app.navigate('candidates')">Candidats</li>
+                <li class="nav-item" style="margin-top: 32px; opacity: 0.4; cursor: not-allowed;">Statistiques</li>
+                <li class="nav-item" style="opacity: 0.4; cursor: not-allowed;">Paramètres</li>
+            </ul>
+        </nav>
+
+        <div class="content-wrapper">
+            <header class="header">
+                <button class="btn btn-primary" onclick="app.openNewSessionModal()">Nouvelle Session</button>
+                <div class="user-profile">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 500; font-size: 13px; color: #fff;">Lt. Commandant</div>
+                        <div class="text-muted" style="font-size: 11px;">Admin</div>
+                    </div>
+                    <div class="avatar"></div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                
+                <div id="page-dashboard" class="view-section active">
+                    <div class="page-header">
+                        <div>
+                            <h2 class="page-title">Vue d'ensemble</h2>
+                            <p class="text-muted text-sm mt-1">Statistiques de recrutement de l'Académie.</p>
+                        </div>
+                    </div>
+                    <div class="card-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Total Candidats</span>
+                            <span class="stat-value" id="dash-total">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Taux d'Admission</span>
+                            <span class="stat-value" id="dash-rate">0%</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Sessions Actives</span>
+                            <span class="stat-value" id="dash-sessions">0</span>
+                        </div>
+                    </div>
+                    <h3 style="margin: 40px 0 20px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Activité Récente</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Candidat</th><th>Session</th><th>Statut</th><th>Date</th></tr></thead>
+                            <tbody id="dash-activity-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="page-sessions" class="view-section">
+                    <div class="page-header">
+                        <div>
+                            <h2 class="page-title">Sessions de Recrutement</h2>
+                            <p class="text-muted text-sm mt-1">Gérez les sessions d'académie ouvertes et fermées.</p>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Nom de Session</th><th>Date</th><th>Acceptés</th><th>Refusés</th><th>Recruteur</th></tr></thead>
+                            <tbody id="sessions-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="page-session-detail" class="view-section">
+                    <div class="page-header">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-muted text-sm cursor-pointer hover:text-white" style="transition: color 0.2s;" onclick="app.navigate('sessions')">← Retour aux Sessions</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <h2 class="page-title" id="sd-title">Nom de la Session</h2>
+                                <div id="sd-status-badge"></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4" id="sd-actions">
+                            </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Nom</th><th>Score</th><th>Statut</th><th>Action</th></tr></thead>
+                            <tbody id="sd-candidates-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+
+                <div id="page-evaluation" class="view-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Évaluation du Candidat</h2>
+                        <div class="flex gap-4">
+                            <button class="btn btn-secondary" onclick="app.navigate('session-detail')">Annuler</button>
+                            <button class="btn btn-primary" onclick="app.nextEvalStep()" id="eval-next-btn">Étape Suivante →</button>
+                        </div>
+                    </div>
+                    
+                    <div class="evaluation-layout">
+                        <div class="eval-sidebar" id="eval-sidebar">
+                            </div>
+                        <div class="eval-content" id="eval-content">
+                            </div>
+                    </div>
+                </div>
+
+                <div id="page-result" class="view-section">
+                    <div class="page-header">
+                        <span class="text-muted text-sm cursor-pointer" style="transition: color 0.2s;" onclick="app.navigate('session-detail')">← Retour à la Session</span>
+                    </div>
+                    <div class="result-hero" id="result-hero">
+                        <div class="text-muted mb-4" style="text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px;">Score Final</div>
+                        <div class="result-score" id="result-score-val">0/100</div>
+                        <div id="result-badge"></div>
+                    </div>
+                    <div id="result-details" class="table-container" style="padding: 32px; background: rgba(17, 24, 39, 0.4); border: 1px solid rgba(255,255,255,0.05); box-shadow: none;">
+                        </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-new-session">
+        <div class="modal">
+            <div class="modal-header">Créer une Nouvelle Session</div>
+            <div class="form-group">
+                <label class="form-label">Nom de la Session</label>
+                <input type="text" id="ns-name" class="form-input" placeholder="ex: Session #42 - Mai">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" id="ns-date" class="form-input">
+            </div>
+            <div class="flex gap-4" style="margin-top: 32px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="app.closeModals()">Annuler</button>
+                <button class="btn btn-primary" onclick="app.createSession()">Créer la Session</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-close-session">
+        <div class="modal">
+            <div class="modal-header">Bilan de Session</div>
+            <div style="text-align: center; margin-bottom: 32px;">
+                <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+                <h3 id="cs-session-name" style="margin-bottom: 8px; color: #fff;">Nom de la session</h3>
+                <p class="text-muted" style="font-size: 13px;">La session est officiellement clôturée.</p>
+            </div>
+            <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;">
+                <div class="stat-card" style="padding: 20px; text-align: center; box-shadow: none; background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+                    <span class="stat-label" style="color: #34d399;">Admis</span>
+                    <span class="stat-value" id="cs-accepted" style="color: #fff;">0</span>
+                </div>
+                <div class="stat-card" style="padding: 20px; text-align: center; box-shadow: none; background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2);">
+                    <span class="stat-label" style="color: #f87171;">Refusés</span>
+                    <span class="stat-value" id="cs-refused" style="color: #fff;">0</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="app.closeModals()">Fermer le rapport</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
